@@ -13,10 +13,10 @@ class FryBatchService(BaseModuleService):
     ENTITY = "鱼苗批次"
     OPERATION_TERM = "提交确认"
     ACTION_HOLD = None
-    LIST_FIELDS = ["鱼苗品种", "投放数量", "来源苗场", "检疫编号", "投放日期", "负责人", "存活预估"]
+    LIST_FIELDS = ["鱼苗品种", "投放数量", "来源苗场", "检疫编号", "投放日期", "负责人", "存活预估", "养殖区"]
     REQUIRED_FIELDS = ["鱼苗品种", "投放数量", "来源苗场"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
-    ACTION_RULES = {"提交确认": "待确认", "提交鱼苗批次": "已确认", "撤回记录": "已撤回"}
+    ACTION_RULES = {"提交确认": "待确认", "提交鱼苗批次": "已确认", "确认苗批": "已确认", "撤回记录": "已撤回"}
     NEGATIVE_ACTIONS = ["撤回记录"]
 
     # 不同品种基准存活率
@@ -41,6 +41,21 @@ class FryBatchService(BaseModuleService):
         if fry_source in quality_sources:
             base_rate += 0.02
         return f"{max(0.60, min(0.95, base_rate)):.0%}"
+
+    def run_action(
+        self, entry_id: int, action: str, values: dict[str, Any] | None = None
+    ) -> tuple[dict[str, Any] | None, str]:
+        with store.edit(self.MODULE):
+            entry, message = self._run_action(entry_id, action)
+        if entry is not None and action in ("提交鱼苗批次", "确认苗批"):
+            # 苗批确认后，给同出塘区的人工规格回执补齐来源核对。
+            from app.services.receipts import sync_batch_into_receipts
+
+            zone_key = str(entry.get("养殖区") or "").strip()
+            updated = sync_batch_into_receipts(entry, zone_key)
+            if updated:
+                message += f"；已补齐 {len(updated)} 条人工规格回执的来源核对"
+        return entry, message
 
     def _create_entry(self, values: dict[str, Any]) -> tuple[dict[str, Any] | None, list[str]]:
         errors = []

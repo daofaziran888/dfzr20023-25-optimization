@@ -38,10 +38,11 @@ export async function runAction(
   key: string,
   id: number,
   action: string,
+  values: Record<string, string> = {},
 ): Promise<ActionResult> {
   const response = await request(`/api/${key}/${id}/actions`, {
     method: 'POST',
-    body: JSON.stringify({ action }),
+    body: JSON.stringify({ action, values }),
   })
   return await response.json()
 }
@@ -67,4 +68,33 @@ export async function loadOverview(): Promise<OverviewResult> {
   const response = await request('/api/overview')
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
+}
+
+// ---------------------------------------------------------------------------
+// 收获实测与人工规格回执：与预测共用同一份取数规则。
+// ---------------------------------------------------------------------------
+
+import type { SpecificationState, SpecReceipt } from '@/data/types'
+
+export async function loadSpecificationState(zone: string): Promise<SpecificationState> {
+  const response = await request(`/api/cross/harvest/spec/${encodeURIComponent(zone)}`)
+  if (!response.ok) throw new Error('规格状态读取失败')
+  return (await response.json()) as SpecificationState
+}
+
+export async function confirmMeasurement(
+  id: number,
+  values: Record<string, string>,
+): Promise<ActionResult> {
+  const response = await request(`/api/cross/harvest/${id}/measurement`, {
+    method: 'POST',
+    body: JSON.stringify({ action: '确认实测', values }),
+  })
+  return (await response.json()) as ActionResult
+}
+
+export async function loadReceipt(id: number): Promise<SpecReceipt> {
+  const response = await request(`/api/cross/harvest/${id}/receipt`)
+  if (!response.ok) throw new Error('人工规格回执读取失败')
+  return ((await response.json()) as { receipt: SpecReceipt }).receipt
 }

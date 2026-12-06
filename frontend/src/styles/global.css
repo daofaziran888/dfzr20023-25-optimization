@@ -283,3 +283,97 @@ h2 {
     max-height: 90dvh;
   }
 }
+
+/* ---------------- 收获实测与人工规格回执 ---------------- */
+.harvest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 16px;
+}
+.harvest-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.harvest-card[data-status="已确认"] {
+  border-top: 3px solid #3f7a5a;
+}
+.harvest-card[data-status="已撤回"] {
+  border-top: 3px solid #b42318;
+}
+.harvest-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.harvest-status {
+  margin-left: 8px;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef2ed;
+  color: #34564a;
+}
+.harvest-status.status-已确认 { background: #dcefe2; color: #1f5c3b; }
+.harvest-status.status-已撤回 { background: #fbe3e1; color: #8f1d14; }
+.harvest-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.link.danger { color: #b42318; }
+.harvest-facts, .receipt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  font-size: 13px;
+}
+.harvest-facts span, .receipt-grid span { display: flex; flex-direction: column; gap: 2px; }
+.harvest-facts label, .receipt-grid label { color: var(--muted); font-size: 11px; }
+.source-ok { color: #1f5c3b; font-style: normal; font-weight: 600; }
+.source-warn { color: #8a5a00; font-style: normal; font-weight: 600; }
+.source-muted { color: var(--muted); font-style: normal; }
+.spec-panel {
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #fafbf9;
+  font-size: 13px;
+}
+.spec-panel.tone-ok { border-left-color: #3f7a5a; }
+.spec-panel.tone-warn { border-left-color: #d18b00; background: #fdf8ec; }
+.spec-panel.tone-danger { border-left-color: #b42318; background: #fdf1f0; }
+.spec-panel.tone-muted { border-left-color: #94a3b8; }
+.spec-panel-head { display: flex; justify-content: space-between; align-items: center; }
+.spec-badge { font-weight: 600; font-size: 12px; }
+.spec-message { margin: 6px 0 0; color: #334155; }
+.spec-message.danger { color: #b42318; }
+.spec-prediction { margin: 4px 0 0; color: #1f5c3b; font-size: 12px; }
+.measure-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: 8px;
+  align-items: end;
+  padding: 10px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+.measure-form.disabled { opacity: 0.7; }
+.measure-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.measure-form input { padding: 7px 9px; border: 1px solid var(--border); border-radius: 6px; }
+.measure-result { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); }
+.measure-result strong { font-size: 15px; color: #192e27; }
+.measure-form .btn { grid-column: 3; }
+.harvest-card .measure-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.harvest-card .measure-form .btn { grid-column: 1 / -1; }
+.draft-restored { margin: 0; font-size: 12px; color: #8a5a00; }
+.receipt { border-top: 1px solid var(--border); padding-top: 10px; font-size: 13px; }
+.receipt-head { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 8px; }
+.receipt-no { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--muted); }
+.receipt-empty { color: var(--muted); font-weight: 400; }
+.receipt-conclusion { margin: 8px 0 0; font-weight: 600; color: #192e27; }
+.receipt-check { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+.receipt-legacy { margin: 6px 0 0; font-size: 12px; color: #8a5a00; }
